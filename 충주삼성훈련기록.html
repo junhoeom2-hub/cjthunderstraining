@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>서울 삼성 썬더스</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 40px;
+            background: #f5f5f5;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+
+        /* 로고 */
+        .logo img {
+            width: 450px;
+            margin-bottom: 50px;
+        }
+
+        /* 이름칸 */
+        .menu-wrap {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        .menu-box {
+            width: 300px;
+            height: 180px;
+            background: #dff1ff;
+            border: 2px solid #7ec3ff;
+            border-radius: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: 0.3s;
+        }
+
+        .menu-box:hover {
+            transform: translateY(-5px);
+            background: #cde9ff;
+        }
+
+        /* --- 데이터 누적 테이블 스타일 --- */
+        .record-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .record-container h2 {
+            font-size: 28px;
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #333;
+            text-align: left;
+            border-left: 5px solid #7ec3ff;
+            padding-left: 12px;
+        }
+
+        .record-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 16px;
+        }
+
+        .record-table th, .record-table td {
+            padding: 15px 10px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+
+        .record-table th {
+            background: #f0f7ff;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .record-table tr:hover {
+            background: #fafafa;
+        }
+
+        .no-data {
+            color: #999;
+            padding: 40px 0 !important;
+        }
+
+        /* 삭제 버튼 스타일 */
+        .delete-btn {
+            background: #ff7e7e;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 6px 12px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .delete-btn:hover {
+            background: #ff4d4d;
+            transform: scale(1.05);
+        }
+
+        /* --- 모달 팝업 스타일 --- */
+        .modal-overlay {
+            display: none; 
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #f5f5f5;
+            padding: 40px;
+            border-radius: 30px;
+            width: 600px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .modal-content h1 {
+            margin-top: 0;
+            margin-bottom: 30px;
+            font-size: 36px;
+        }
+
+        .side-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .row-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .exercise-menu {
+            display: none; 
+        }
+
+        .menu-btn {
+            flex: 1;
+            background: #dff1ff;
+            border: 2px solid #7ec3ff;
+            border-radius: 25px;
+            padding: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: 0.2s;
+        }
+
+        .menu-btn:hover {
+            background: #cde9ff;
+            transform: scale(1.02);
+        }
+
+        .info-box {
+            height: 70px;
+            background: #ffffff;
+            border: 2px solid #ccc;
+            border-radius: 20px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-sizing: border-box;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .time-box {
+            width: 240px; 
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            line-height: 1.4;
+        }
+
+        .counter-box {
+            width: 240px;
+            font-size: 22px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .count-input {
+            width: 75px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+            text-align: right;
+            border: none;
+            border-bottom: 2px solid #7ec3ff;
+            margin-right: 8px;
+            padding: 2px;
+            outline: none;
+        }
+
+        .count-input::-webkit-outer-spin-button,
+        .count-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-weight: bold;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 로고 -->
+    <div class="logo">
+        <img src="썬더스.jpg" alt="서울 삼성 썬더스">
+    </div>
+
+    <!-- 이름 리스트 -->
+    <div class="menu-wrap">
+        <div class="menu-box" onclick="openModal('엄도윤')">엄도윤</div>
+        <div class="menu-box" onclick="openModal('조용하')">조용하</div>
+        <div class="menu-box" onclick="openModal('조용우')">조용우</div>
+    </div>
+
+    <!-- 첫화면 데이터 누적 현황판 표 (헤더에 '관리' 칸 추가) -->
+    <div class="record-container">
+        <h2>선수단 훈련 기록 현황</h2>
+        <table class="record-table">
+            <thead>
+                <tr>
+                    <th>선수명</th>
+                    <th>훈련 시작 시간</th>
+                    <th>훈련 종료 시간</th>
+                    <th>미들슛</th>
+                    <th>레이업</th>
+                    <th>관리</th>
+                </tr>
+            </thead>
+            <tbody id="recordBody">
+                <!-- 데이터는 자바스크립트로 자동 주입됩니다 -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 팝업 모달 레이어 -->
+    <div id="playerModal" class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal-content">
+            <button class="close-btn" onclick="toggleModal(false)">✕</button>
+            <h1 id="modalTitle">선수 이름</h1>
+            
+            <div class="side-menu">
+                <!-- 운동시작 -->
+                <div class="row-container" id="startRow">
+                    <div class="menu-btn" onclick="handleAction('운동시작')">운동시작</div>
+                </div>
+
+                <!-- 미들슛 -->
+                <div class="row-container exercise-menu" id="middleRow">
+                    <div class="menu-btn">미들슛</div>
+                    <div class="info-box counter-box">
+                        <input type="number" class="count-input" value="0" min="0" max="500" onclick="this.select()"> / 500개
+                    </div>
+                </div>
+
+                <!-- 레이업 -->
+                <div class="row-container exercise-menu" id="layupRow">
+                    <div class="menu-btn">레이업</div>
+                    <div class="info-box counter-box">
+                        <input type="number" class="count-input" value="0" min="0" max="500" onclick="this.select()"> / 500개
+                    </div>
+                </div>
+
+                <!-- 운동종료 -->
+                <div class="row-container" id="endRow">
+                    <div class="menu-btn" onclick="handleAction('운동종료')">운동종료</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    const modal = document.getElementById('playerModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const startRow = document.getElementById('startRow');
+    const endRow = document.getElementById('endRow');
+    const recordBody = document.getElementById('recordBody');
+    
+    const exerciseMenus = document.querySelectorAll('.exercise-menu');
+    const middleInput = document.querySelector('#middleRow .count-input');
+    const layupInput = document.querySelector('#layupRow .count-input');
+
+    let currentSubtitle = ""; 
+    let startTimeText = ""; 
+    let isTrainingStarted = false; 
+
+    // [중요] 전체 기록을 관리할 배열 변수 (초기 구동 시 브라우저 저장소에서 읽어옴)
+    let totalRecords = JSON.parse(localStorage.getItem('thunders_records')) || [];
+
+    // 페이지가 처음 로드될 때 내역 렌더링
+    window.onload = function() {
+        renderRecords();
+    };
+
+    // 날짜 및 시간 텍스트 반환 함수
+    function getFormattedDateTime() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const date = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        
+        return {
+            boxText: `${year}-${month}-${date}<br>${hours}:${minutes}:${seconds}`, 
+            tableText: `${year}-${month}-${date} ${hours}:${minutes}:${seconds}`  
+        };
+    }
+
+    // [핵심] 저장된 데이터 배열을 바탕으로 메인화면 표를 새롭게 그려주는 함수
+    function renderRecords() {
+        recordBody.innerHTML = ""; // 기존 데이터 비우기
+
+        if (totalRecords.length === 0) {
+            recordBody.innerHTML = `<tr><td colspan="6" class="no-data">아직 기록된 훈련 데이터가 없습니다.</td></tr>`;
+            return;
+        }
+
+        // 최신 기록이 위로 가도록 역순 배열 처리하여 표 출력
+        totalRecords.slice().reverse().forEach((record, originalIndex) => {
+            // 원본 배열에서의 실제 인덱스를 추적해야 정확한 삭제가 가능합니다.
+            const realIndex = totalRecords.length - 1 - originalIndex; 
+
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td><strong>${record.name}</strong></td>
+                <td>${record.startTime}</td>
+                <td>${record.endTime}</td>
+                <td>${record.middleCount} / 500개</td>
+                <td>${record.layupCount} / 500개</td>
+                <td><button class="delete-btn" onclick="deleteRecord(${realIndex})">삭제</button></td>
+            `;
+            recordBody.appendChild(newRow);
+        });
+    }
+
+    // [추가] 지정한 행의 데이터를 삭제하는 함수
+    function deleteRecord(index) {
+        if (confirm("해당 훈련 기록을 삭제하시겠습니까?")) {
+            totalRecords.splice(index, 1); // 배열에서 데이터 삭제
+            localStorage.setItem('thunders_records', JSON.stringify(totalRecords)); // 로컬스토리지 갱신
+            renderRecords(); // 화면 다시 그리기
+        }
+    }
+
+    // 모달 열기
+    function openModal(name) {
+        currentSubtitle = name;
+        modalTitle.innerText = name;
+        isTrainingStarted = false; 
+        
+        const existingStartTime = startRow.querySelector('.time-box');
+        if (existingStartTime) existingStartTime.remove();
+        
+        const existingEndTime = endRow.querySelector('.time-box');
+        if (existingEndTime) existingEndTime.remove();
+
+        exerciseMenus.forEach(menu => menu.style.display = 'none');
+        middleInput.value = 0;
+        layupInput.value = 0;
+
+        modal.style.display = 'flex';
+    }
+
+    function toggleModal(show) {
+        modal.style.display = show ? 'flex' : 'none';
+    }
+
+    function closeModal(event) {
+        if (event.target === modal) {
+            toggleModal(false);
+        }
+    }
+
+    // 버튼 클릭 이벤트 제어
+    function handleAction(actionType) {
+        if (actionType === '운동시작') {
+            if (startRow.querySelector('.time-box')) return; 
+
+            const timeData = getFormattedDateTime();
+            startTimeText = timeData.tableText; 
+
+            const timeBox = document.createElement('div');
+            timeBox.className = 'info-box time-box';
+            timeBox.innerHTML = timeData.boxText;
+            startRow.appendChild(timeBox);
+
+            exerciseMenus.forEach(menu => {
+                menu.style.display = 'flex';
+                menu.style.animation = 'fadeIn 0.4s ease-in-out';
+            });
+
+            isTrainingStarted = true; 
+        }
+        
+        if (actionType === '운동종료') {
+            if (!isTrainingStarted) {
+                alert("먼저 '운동시작' 버튼을 눌러주세요.");
+                return;
+            }
+            if (endRow.querySelector('.time-box')) return; 
+
+            const timeData = getFormattedDateTime();
+            const endTimeText = timeData.tableText;
+
+            const timeBox = document.createElement('div');
+            timeBox.className = 'info-box time-box';
+            timeBox.innerHTML = timeData.boxText;
+            endRow.appendChild(timeBox);
+
+            const middleCount = middleInput.value;
+            const layupCount = layupInput.value;
+
+            // 1. 새로운 기록 데이터 개체를 생성
+            const newRecord = {
+                name: currentSubtitle,
+                startTime: startTimeText,
+                endTime: endTimeText,
+                middleCount: middleCount,
+                layupCount: layupCount
+            };
+
+            // 2. 전체 데이터 배열에 추가 및 로컬 스토리지에 영구 저장
+            totalRecords.push(newRecord);
+            localStorage.setItem('thunders_records', JSON.stringify(totalRecords));
+
+            // 3. 메인화면 표 동기화 업데이트
+            renderRecords(); 
+
+            setTimeout(() => {
+                alert(`${currentSubtitle} 선수의 훈련 기록이 저장되었습니다.`);
+                toggleModal(false);
+            }, 500);
+        }
+    }
+</script>
+
+</body>
+</html>
